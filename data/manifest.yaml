@@ -1,12 +1,57 @@
-# Source documents. The PDFs are not committed to Git.
-# download.py fetches them from these URLs and checks the sha256,
-# so everyone indexes exactly the same files.
+# Source documents: Tamil Nadu department policy notes, 2026-27 (English).
+# The PDFs are not committed to Git. download.py fetches them from these URLs
+# and checks the sha256, so everyone indexes exactly the same files.
 documents:
-  - doc_id: swwe_pn_2025_26
-    title: Social Welfare and Women Empowerment Department - Policy Note 2025-26
+  - doc_id: hud_pn_2026_27
+    title: Housing and Urban Development Department - Policy Note 2026-27
+    department: Housing and Urban Development
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/hud_e_pn_2026_27.pdf
+    filename: hud_e_pn_2026_27.pdf
+    sha256: 4a84ce497dae9437da612009711d9521952f2ea44142c369180e79187f0bba82
+    downloaded_on: 2026-12-01
+
+  - doc_id: it_pn_2026_27
+    title: Artificial Intelligence, Information Technology and Digital Services Department - Policy Note 2026-27
+    department: Artificial Intelligence, Information Technology and Digital Services
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/it_e_pn_2026_27.pdf
+    filename: it_e_pn_2026_27.pdf
+    sha256: 456e03211e1a829d53a1a759b142a5a2508bceee625002eb0922571c039b5a76
+    downloaded_on: 2026-12-01
+
+  - doc_id: msme_pn_2026_27
+    title: Micro, Small and Medium Enterprises Department - Policy Note 2026-27
+    department: Micro, Small and Medium Enterprises
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/msme_e_pn_2026_27.pdf
+    filename: msme_e_pn_2026_27.pdf
+    sha256: 202fcbbbd731c068fd4e67745987ab7f6ac0c1d0348dee4b2f42e8290db45e57
+    downloaded_on: 2026-12-01
+
+  - doc_id: revenue_pn_2026_27
+    title: Revenue and Disaster Management Department - Policy Note 2026-27
+    department: Revenue and Disaster Management
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf
+    filename: revenue_e_pn_2026_27.pdf
+    sha256: cf7bc90e21818e96945386da8941b2c17e95063ddea7664d098f5004e6cc09aa
+    downloaded_on: 2026-12-01
+
+  - doc_id: spi_pn_2026_27
+    title: Special Programme Implementation Department - Policy Note 2026-27
+    department: Special Programme Implementation
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/spi_e_pn_2026_27.pdf
+    filename: spi_e_pn_2026_27.pdf
+    sha256: 218094a8b822bb318a01e103e39dc7b16402d69b7661897e83a771a56ba406ef
+    downloaded_on: 2026-12-01
+
+  - doc_id: swwe_pn_2026_27
+    title: Social Welfare and Women Empowerment Department - Policy Note 2026-27
     department: Social Welfare and Women Empowerment
-    year: "2025-26"
-    url: https://cms.tn.gov.in/...        # the exact link you downloaded from
-    filename: swwe_e_pn_2025_26.pdf       # name of the file in data/raw
-    sha256: paste-from-check_pdfs-output
+    year: "2026-27"
+    url: https://cms.tn.gov.in/cms_migrated/document/docfiles/swwe_e_pn_2026_27.pdf
+    filename: swwe_e_pn_2026_27.pdf
+    sha256: 839867f1ef883c21af3138f9bae70c944c81e72e9aaba0098fa44b53918617b8
     downloaded_on: 2026-12-01
