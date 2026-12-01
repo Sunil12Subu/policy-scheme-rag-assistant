@@ -1,0 +1,12 @@
+# Source documents. The PDFs are not committed to Git.
+# download.py fetches them from these URLs and checks the sha256,
+# so everyone indexes exactly the same files.
+documents:
+  - doc_id: swwe_pn_2025_26
+    title: Social Welfare and Women Empowerment Department - Policy Note 2025-26
+    department: Social Welfare and Women Empowerment
+    year: "2025-26"
+    url: https://cms.tn.gov.in/...        # the exact link you downloaded from
+    filename: swwe_e_pn_2025_26.pdf       # name of the file in data/raw
+    sha256: paste-from-check_pdfs-output
+    downloaded_on: 2026-12-01
