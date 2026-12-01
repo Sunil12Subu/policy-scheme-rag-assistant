@@ -1,0 +1,21 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets: never commit
+.env
+
+# Downloaded PDFs and built indexes are recreated from manifest.yaml
+data/raw/
+index/
+
+# Raw per-request eval logs (summaries in eval/results/ ARE committed)
+eval/runs/
+
+# Fine-tune outputs (adapter goes to Hugging Face, not Git)
+finetune/outputs/
