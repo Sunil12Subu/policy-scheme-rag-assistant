@@ -1,7 +1,9 @@
 """Split parsed pages into chunks for search. A chunk never crosses a page boundary."""
 
+import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from policy_rag.ingest.parse import Page
 
@@ -40,3 +42,8 @@ def chunk_pages(pages: list[Page]) -> list[Chunk]:
         for n, piece in enumerate(split_words(words), start=1):
             chunks.append(Chunk(f"{p.doc_id}:p{p.page}-{n}", p.doc_id, p.page, " ".join(piece)))
     return chunks
+
+
+def load_chunks(path: Path) -> list[Chunk]:
+    with path.open(encoding="utf-8") as f:
+        return [Chunk(**json.loads(line)) for line in f]
