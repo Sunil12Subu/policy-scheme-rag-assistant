@@ -21,7 +21,8 @@ def load_questions(path: Path) -> list[dict]:
 
 def main(k: int = 5) -> None:
     search = BM25Search(load_chunks(CHUNKS))
-    questions = load_questions(QUESTIONS)
+    # Unanswerable questions have no gold pages, so they cannot count towards recall.
+    questions = [q for q in load_questions(QUESTIONS) if q["pages"]]
 
     hits = 0
     for q in questions:
