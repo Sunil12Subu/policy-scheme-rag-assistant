@@ -14,6 +14,7 @@ from policy_rag.ingest.chunk import load_chunks
 from policy_rag.retrieval.bm25 import BM25Search
 from policy_rag.retrieval.dense import DenseSearch, load_encoder
 from policy_rag.retrieval.fusion import HybridSearch
+from policy_rag.retrieval.rerank import RerankedSearch, Reranker, load_cross_encoder
 
 QUESTIONS = Path("eval/questions_dev.jsonl")
 CHUNKS = Path("index/chunks.jsonl")
@@ -31,6 +32,9 @@ def make_search(method: str, chunks):
         return DenseSearch(chunks, load_encoder())
     if method == "hybrid":
         return HybridSearch(BM25Search(chunks), DenseSearch(chunks, load_encoder()))
+    if method == "rerank":
+        hybrid = HybridSearch(BM25Search(chunks), DenseSearch(chunks, load_encoder()))
+        return RerankedSearch(hybrid, Reranker(load_cross_encoder()))
     raise SystemExit(f"unknown method: {method}")
 
 
@@ -44,8 +48,12 @@ def main(method: str = "bm25", k: str = "5") -> None:
     questions = [q for q in load_questions(QUESTIONS) if q["pages"]]
 
     hits_by_type = defaultdict(list)
+    timings = []
     for q in questions:
-        found = [(c.doc_id, c.page) for c, _ in search.search(q["question"], k=k)]
+        t0 = time.perf_counter()
+        results = search.search(q["question"], k=k)
+        timings.append(time.perf_counter() - t0)
+        found = [(c.doc_id, c.page) for c, _ in results]
         hit = any((q["doc_id"], p) in found for p in q["pages"])
         hits_by_type[q["type"]].append(hit)
         top = ", ".join(f"{d.split('_')[0]} p{p}" for d, p in found[:5])
@@ -56,6 +64,9 @@ def main(method: str = "bm25", k: str = "5") -> None:
     for qtype, hits in sorted(hits_by_type.items()):
         print(f"  {qtype:<14} {sum(hits)}/{len(hits)}")
     print(f"  {'total':<14} {sum(all_hits)}/{len(all_hits)} = {sum(all_hits) / len(all_hits):.2f}")
+    timings.sort()
+    p95 = timings[int(0.95 * (len(timings) - 1))]
+    print(f"\nsearch time per question: median {timings[len(timings) // 2]:.2f}s, p95 {p95:.2f}s")
 
 
 if __name__ == "__main__":
