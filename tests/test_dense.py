@@ -1,7 +1,7 @@
 import numpy as np
 
 from policy_rag.ingest.chunk import Chunk
-from policy_rag.retrieval.dense import DenseSearch
+from policy_rag.retrieval.dense import DenseSearch, load_or_embed
 
 VOCAB = ["hostel", "women", "electricity", "factory", "tariff", "pension", "widow"]
 
@@ -34,3 +34,29 @@ def test_search_returns_closest_chunk_first():
 def test_k_larger_than_corpus_returns_all_chunks():
     search = DenseSearch(CHUNKS, FakeEncoder())
     assert len(search.search("pension", k=10)) == 3
+
+
+class CountingEncoder(FakeEncoder):
+    def __init__(self):
+        self.calls = 0
+
+    def encode(self, texts, normalize_embeddings=True):
+        self.calls += 1
+        return super().encode(texts, normalize_embeddings)
+
+
+def test_embeddings_are_cached_and_reused(tmp_path):
+    encoder = CountingEncoder()
+    first = load_or_embed(CHUNKS, encoder, tmp_path, "fake-model")
+    second = load_or_embed(CHUNKS, encoder, tmp_path, "fake-model")
+
+    assert encoder.calls == 1
+    assert np.array_equal(first, second)
+
+
+def test_changed_chunks_get_new_embeddings(tmp_path):
+    encoder = CountingEncoder()
+    load_or_embed(CHUNKS, encoder, tmp_path, "fake-model")
+    load_or_embed(CHUNKS[:2], encoder, tmp_path, "fake-model")
+
+    assert encoder.calls == 2

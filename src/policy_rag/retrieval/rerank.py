@@ -2,8 +2,10 @@
 
 from policy_rag.ingest.chunk import Chunk
 
+DEFAULT_MODEL = "BAAI/bge-reranker-base"
 
-def load_cross_encoder(model_name: str = "BAAI/bge-reranker-base"):
+
+def load_cross_encoder(model_name: str = DEFAULT_MODEL):
     # Imported here so that tests never load PyTorch.
     from sentence_transformers import CrossEncoder
 
