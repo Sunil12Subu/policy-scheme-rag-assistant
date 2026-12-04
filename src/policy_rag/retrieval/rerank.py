@@ -2,7 +2,7 @@
 
 from policy_rag.ingest.chunk import Chunk
 
-DEFAULT_MODEL = "BAAI/bge-reranker-base"
+DEFAULT_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 
 def load_cross_encoder(model_name: str = DEFAULT_MODEL):
@@ -32,7 +32,7 @@ class Reranker:
 class RerankedSearch:
     """Hybrid search for candidates, then the cross-encoder picks the final top k."""
 
-    def __init__(self, search, reranker: Reranker, candidates: int = 20):
+    def __init__(self, search, reranker: Reranker, candidates: int = 10):
         self.search_engine = search
         self.reranker = reranker
         self.candidates = candidates
