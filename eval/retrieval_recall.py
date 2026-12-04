@@ -49,7 +49,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("method", choices=["bm25", "dense", "hybrid", "rerank"])
     parser.add_argument("--k", type=int, default=5)
-    parser.add_argument("--candidates", type=int, default=20, help="hybrid results to re-rank")
+    parser.add_argument("--candidates", type=int, default=10, help="hybrid results to re-rank")
     parser.add_argument("--reranker", default=rerank.DEFAULT_MODEL)
     args = parser.parse_args()
 
