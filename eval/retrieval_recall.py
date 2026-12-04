@@ -1,14 +1,18 @@
 """Recall@k: for how many questions is a correct page among the top k results?
 
-Run: uv run python eval/retrieval_recall.py
+Run: uv run python eval/retrieval_recall.py bm25 5
+     uv run python eval/retrieval_recall.py dense 5
 """
 
 import json
 import sys
+import time
+from collections import defaultdict
 from pathlib import Path
 
 from policy_rag.ingest.chunk import load_chunks
 from policy_rag.retrieval.bm25 import BM25Search
+from policy_rag.retrieval.dense import DenseSearch, load_encoder
 
 QUESTIONS = Path("eval/questions_dev.jsonl")
 CHUNKS = Path("index/chunks.jsonl")
@@ -19,22 +23,37 @@ def load_questions(path: Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def main(k: int = 5) -> None:
-    search = BM25Search(load_chunks(CHUNKS))
+def make_search(method: str, chunks):
+    if method == "bm25":
+        return BM25Search(chunks)
+    if method == "dense":
+        return DenseSearch(chunks, load_encoder())
+    raise SystemExit(f"unknown method: {method}")
+
+
+def main(method: str = "bm25", k: str = "5") -> None:
+    k = int(k)
+    start = time.perf_counter()
+    search = make_search(method, load_chunks(CHUNKS))
+    print(f"{method} index built in {time.perf_counter() - start:.1f}s\n")
+
     # Unanswerable questions have no gold pages, so they cannot count towards recall.
     questions = [q for q in load_questions(QUESTIONS) if q["pages"]]
 
-    hits = 0
+    hits_by_type = defaultdict(list)
     for q in questions:
-        results = search.search(q["question"], k=k)
-        found = [(c.doc_id, c.page) for c, _ in results]
+        found = [(c.doc_id, c.page) for c, _ in search.search(q["question"], k=k)]
         hit = any((q["doc_id"], p) in found for p in q["pages"])
-        hits += hit
-        top = ", ".join(f"{d.split('_')[0]} p{p}" for d, p in found)
-        print(f"{q['id']} {'HIT ' if hit else 'MISS'} gold p{q['pages'][0]}  top{k}: {top}")
+        hits_by_type[q["type"]].append(hit)
+        top = ", ".join(f"{d.split('_')[0]} p{p}" for d, p in found[:5])
+        print(f"{q['id']} {'HIT ' if hit else 'MISS'} gold p{q['pages'][0]}  top: {top}")
 
-    print(f"\nrecall@{k}: {hits}/{len(questions)} = {hits / len(questions):.2f}")
+    print(f"\nrecall@{k} ({method})")
+    all_hits = [h for hits in hits_by_type.values() for h in hits]
+    for qtype, hits in sorted(hits_by_type.items()):
+        print(f"  {qtype:<14} {sum(hits)}/{len(hits)}")
+    print(f"  {'total':<14} {sum(all_hits)}/{len(all_hits)} = {sum(all_hits) / len(all_hits):.2f}")
 
 
 if __name__ == "__main__":
-    main(*map(int, sys.argv[1:]))
+    main(*sys.argv[1:])
