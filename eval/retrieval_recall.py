@@ -13,6 +13,7 @@ from pathlib import Path
 from policy_rag.ingest.chunk import load_chunks
 from policy_rag.retrieval.bm25 import BM25Search
 from policy_rag.retrieval.dense import DenseSearch, load_encoder
+from policy_rag.retrieval.fusion import HybridSearch
 
 QUESTIONS = Path("eval/questions_dev.jsonl")
 CHUNKS = Path("index/chunks.jsonl")
@@ -28,6 +29,8 @@ def make_search(method: str, chunks):
         return BM25Search(chunks)
     if method == "dense":
         return DenseSearch(chunks, load_encoder())
+    if method == "hybrid":
+        return HybridSearch(BM25Search(chunks), DenseSearch(chunks, load_encoder()))
     raise SystemExit(f"unknown method: {method}")
 
 
