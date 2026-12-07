@@ -12,13 +12,16 @@ ANSWER = Answer(answer_found=True, answer="Rs.9,000 per month.", citations=[])
 class StubClient:
     """Stands in for anthropic.Anthropic: returns a canned response, records the call."""
 
-    def __init__(self, stop_reason="end_turn"):
+    def __init__(self, stop_reason="end_turn", broken_json=False):
         self.stop_reason = stop_reason
+        self.broken_json = broken_json
         self.messages = self
         self.kwargs = None
 
     def parse(self, **kwargs):
         self.kwargs = kwargs
+        if self.broken_json:  # what the SDK raises when the JSON is cut off
+            Answer.model_validate_json('{"answer_found": true, "answer": "Women and other')
         usage = SimpleNamespace(input_tokens=1500, output_tokens=200)
         return SimpleNamespace(stop_reason=self.stop_reason, usage=usage, parsed_output=ANSWER)
 
@@ -67,3 +70,8 @@ def test_load_llm_without_key_fails_clearly():
 
 def test_fake_model_needs_no_key():
     assert isinstance(load_llm(Settings(_env_file=None, llm_model="fake")), FakeLLM)
+
+
+def test_cut_off_json_raises_llm_error():
+    with pytest.raises(LLMError, match="not valid JSON"):
+        ClaudeLLM(StubClient(broken_json=True), "claude-haiku-5-5").generate("s", "u")

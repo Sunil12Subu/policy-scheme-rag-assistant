@@ -3,6 +3,8 @@
 import re
 from dataclasses import dataclass
 
+from pydantic import ValidationError
+
 from policy_rag.config import Settings
 from policy_rag.generation.schema import Answer, Citation
 
@@ -32,19 +34,25 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
 
 
 class ClaudeLLM:
-    def __init__(self, client, model: str, max_tokens: int = 1024):
+    # Claude may think before answering, and thinking tokens count towards max_tokens.
+    # 1024 cut off some answers mid-JSON; unused tokens cost nothing.
+    def __init__(self, client, model: str, max_tokens: int = 4096):
         self.client = client
         self.model = model
         self.max_tokens = max_tokens
 
     def generate(self, system: str, user: str) -> LLMResult:
-        response = self.client.messages.parse(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_format=Answer,
-        )
+        try:
+            response = self.client.messages.parse(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+                output_format=Answer,
+            )
+        except ValidationError as e:
+            # The SDK parses the JSON itself, so a cut-off answer fails here, not below.
+            raise LLMError(f"answer was not valid JSON (cut off?): {e.errors()[0]['msg']}") from e
         usage = response.usage
         cost = cost_usd(self.model, usage.input_tokens, usage.output_tokens)
 
