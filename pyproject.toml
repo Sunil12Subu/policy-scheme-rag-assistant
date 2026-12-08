@@ -46,7 +46,7 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "SIM"]   # errors, pyflakes, import order, bug-prone patterns, modern syntax
 
 [tool.pytest.ini_options]
-pythonpath = ["eval"]
+pythonpath = ["eval", "ui"]
 testpaths = ["tests"]
 addopts = "-q"
 
