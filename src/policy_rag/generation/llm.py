@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 
+import anthropic
 from pydantic import ValidationError
 
 from policy_rag.config import Settings
@@ -53,6 +54,9 @@ class ClaudeLLM:
         except ValidationError as e:
             # The SDK parses the JSON itself, so a cut-off answer fails here, not below.
             raise LLMError(f"answer was not valid JSON (cut off?): {e.errors()[0]['msg']}") from e
+        except anthropic.APIError as e:
+            # Raised after the SDK's own retries: rate limits, overload, network, bad key.
+            raise LLMError(f"Claude API error: {type(e).__name__}") from e
         usage = response.usage
         cost = cost_usd(self.model, usage.input_tokens, usage.output_tokens)
 
@@ -92,8 +96,6 @@ def load_llm(settings: Settings):
         return FakeLLM()
     if settings.anthropic_api_key is None:
         raise LLMError("ANTHROPIC_API_KEY is not set (see .env.example)")
-
-    import anthropic  # only needed for real calls
 
     client = anthropic.Anthropic(
         api_key=settings.anthropic_api_key.get_secret_value(), max_retries=3, timeout=60

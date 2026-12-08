@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import anthropic
+import httpx
 import pytest
 
 from policy_rag.config import Settings
@@ -75,3 +77,14 @@ def test_fake_model_needs_no_key():
 def test_cut_off_json_raises_llm_error():
     with pytest.raises(LLMError, match="not valid JSON"):
         ClaudeLLM(StubClient(broken_json=True), "claude-haiku-5-5").generate("s", "u")
+
+
+class FailingClient(StubClient):
+    def parse(self, **kwargs):
+        request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        raise anthropic.APIConnectionError(request=request)
+
+
+def test_api_errors_become_llm_error():
+    with pytest.raises(LLMError, match="APIConnectionError"):
+        ClaudeLLM(FailingClient(), "claude-haiku-5-5").generate("s", "u")
