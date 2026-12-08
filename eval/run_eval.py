@@ -99,7 +99,7 @@ def main() -> None:
                 "answer_found": result.answer_found,
                 "model_answer": result.answer,
                 "citations": [asdict(c) for c in result.citations],
-                "retrieved": [f"{c.doc_id}:p{c.page}" for c in result.chunks],
+                "retrieved": [c.chunk_id for c in result.chunks],  # RAGAS reads these
                 "retrieved_gold": any((c.doc_id, c.page) in gold for c in result.chunks),
                 "top_score": result.top_score,
                 "seconds": result.seconds,

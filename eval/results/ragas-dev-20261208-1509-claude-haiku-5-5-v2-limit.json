@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "run": "dev-20261208-1509-claude-haiku-5-5-v2",
+    "judge": "claude-sonnet-5-5",
+    "questions_judged": 3,
+    "faithfulness": 1.0,
+    "context_precision": 0.9999999999,
+    "not_scored": 0
+  },
+  "scores": [
+    {
+      "id": "dev001",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev002",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev003",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    }
+  ]
+}

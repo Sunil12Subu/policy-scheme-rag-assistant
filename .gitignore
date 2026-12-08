@@ -19,3 +19,5 @@ eval/runs/
 
 # Fine-tune outputs (adapter goes to Hugging Face, not Git)
 finetune/outputs/
+# RAGAS judge cache (re-runs are free; safe to delete)
+.cache/
