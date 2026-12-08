@@ -6,7 +6,7 @@ Ask a question about a Tamil Nadu government scheme in plain English and get a s
 taken only from the official 2026-27 department policy notes, with the document and page for
 every fact. When the notes do not contain the answer, the assistant says so.
 
-![Demo](docs/demo.jpg)
+![Demo](docs/demo.mp4)
 
 - **Hybrid search** over 1,058 page-level chunks: BM25 + dense embeddings, fused with Reciprocal
   Rank Fusion, re-ranked by a cross-encoder.
