@@ -1,7 +1,8 @@
 """Run the dev questions through the full pipeline and report the numbers we publish.
 
-Run: uv run python eval/run_eval.py            (real Claude calls, ~Rs 1 for 33 questions)
-     uv run python eval/run_eval.py --fake     (FakeLLM, free, checks the plumbing)
+Run: uv run python eval/run_eval.py                (real Claude calls, prompt from .env / v2)
+     uv run python eval/run_eval.py --prompt v1    (repeat a run with an older prompt)
+     uv run python eval/run_eval.py --fake         (FakeLLM, free, checks the plumbing)
 """
 
 import argparse
@@ -73,9 +74,14 @@ def summarize(all_rows: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fake", action="store_true", help="use FakeLLM (no API calls)")
+    parser.add_argument("--prompt", help="prompt version, e.g. v1 (default: from settings)")
     args = parser.parse_args()
 
-    settings = Settings(llm_model="fake") if args.fake else Settings()
+    settings = Settings()
+    if args.fake:
+        settings.llm_model = "fake"
+    if args.prompt:
+        settings.prompt_version = args.prompt
     pipeline = load_pipeline(settings)
 
     rows = []
@@ -108,8 +114,8 @@ def main() -> None:
 
     summary = summarize(rows)
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
-    label = "fake" if args.fake else settings.llm_model
-    summary.update({"run": stamp, "llm": label})
+    label = f"{settings.llm_model}-{settings.prompt_version}"
+    summary.update({"run": stamp, "llm": settings.llm_model, "prompt": settings.prompt_version})
 
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)

@@ -52,3 +52,20 @@ def test_gate_off_by_default():
 def test_no_results_is_refused():
     result = Pipeline(FakeSearch([]), FakeLLM()).ask("anything")
     assert result.gated
+
+
+class RecordingLLM(FakeLLM):
+    system = None
+
+    def generate(self, system, user):
+        self.system = system
+        return super().generate(system, user)
+
+
+def test_prompt_version_is_used():
+    llm = RecordingLLM()
+    Pipeline(FakeSearch([(STIPEND, 1.0)]), llm, prompt_version="v1").ask("anything")
+    assert "Never mention source numbers" not in llm.system
+
+    Pipeline(FakeSearch([(STIPEND, 1.0)]), llm, prompt_version="v2").ask("anything")
+    assert "Never mention source numbers" in llm.system

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from policy_rag.citations import CheckedCitation, check_citations
 from policy_rag.config import Settings
 from policy_rag.generation.llm import load_llm
-from policy_rag.generation.prompts import SYSTEM_PROMPT, build_user_message
+from policy_rag.generation.prompts import PROMPTS, build_user_message
 from policy_rag.ingest.chunk import Chunk, load_chunks
 from policy_rag.retrieval.bm25 import BM25Search
 from policy_rag.retrieval.dense import DenseSearch, load_encoder, load_or_embed
@@ -36,10 +36,13 @@ class Result:
 
 
 class Pipeline:
-    def __init__(self, search, llm, k: int = 5, min_score: float | None = None):
+    def __init__(
+        self, search, llm, k: int = 5, min_score: float | None = None, prompt_version: str = "v2"
+    ):
         self.search = search
         self.llm = llm
         self.k = k
+        self.system_prompt = PROMPTS[prompt_version]
         # Skip the LLM when even the best chunk scores below this. None = gate off,
         # until the threshold is calibrated on dev questions (see ADR-004).
         self.min_score = min_score
@@ -56,7 +59,7 @@ class Pipeline:
             return Result(question, False, NOT_FOUND, [], chunks, top_score, True, seconds=seconds)
 
         llm_start = time.perf_counter()
-        out = self.llm.generate(SYSTEM_PROMPT, build_user_message(question, chunks))
+        out = self.llm.generate(self.system_prompt, build_user_message(question, chunks))
         llm_s = time.perf_counter() - llm_start
 
         return Result(
@@ -83,7 +86,9 @@ def build_search(settings: Settings) -> RerankedSearch:
 
 def load_pipeline(settings: Settings | None = None) -> Pipeline:
     settings = settings or Settings()
-    return Pipeline(build_search(settings), load_llm(settings))
+    return Pipeline(
+        build_search(settings), load_llm(settings), prompt_version=settings.prompt_version
+    )
 
 
 def print_result(r: Result) -> None:
