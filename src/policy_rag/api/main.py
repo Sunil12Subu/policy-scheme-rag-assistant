@@ -19,6 +19,12 @@ from policy_rag.pipeline import Pipeline, load_pipeline
 log = logging.getLogger("policy_rag.api")
 
 
+class SkipHealthChecks(logging.Filter):
+    # Docker calls /health every 30 s; those lines would bury the real requests.
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/health" not in record.getMessage()
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
 
@@ -109,5 +115,8 @@ def create_app(pipeline: Pipeline | None = None, settings: Settings | None = Non
     return app
 
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+# Our own logs at INFO; libraries (httpx, Hugging Face downloads) only when something goes wrong.
+logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logging.getLogger("policy_rag").setLevel(logging.INFO)
+logging.getLogger("uvicorn.access").addFilter(SkipHealthChecks())
 app = create_app()

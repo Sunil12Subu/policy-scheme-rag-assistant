@@ -1,0 +1,39 @@
+# Run: docker compose up --build    then open http://localhost:8501
+services:
+  api:
+    build:
+      context: .
+      target: api
+    env_file: .env  # API key is read at runtime; it is never copied into the image
+    ports:
+      - "127.0.0.1:8000:8000"  # reachable from this computer only, not the network
+    volumes:
+      - pdfs:/app/data/raw
+      - index:/app/index  # chunks.jsonl + cached embeddings
+      - models:/home/app/.cache/huggingface  # downloaded once
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_interval: 10s  # check more often while starting up
+      # First start downloads the PDFs and models and embeds ~1,000 chunks on CPU.
+      start_period: 15m
+
+  ui:
+    build:
+      context: .
+      target: ui
+    environment:
+      API_URL: http://api:8000
+      MANIFEST: /app/data/manifest.yaml
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pdfs:
+  index:
+  models:

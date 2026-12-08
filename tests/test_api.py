@@ -2,7 +2,7 @@ import logging
 
 from fastapi.testclient import TestClient
 
-from policy_rag.api.main import create_app
+from policy_rag.api.main import SkipHealthChecks, create_app
 from policy_rag.config import Settings
 from policy_rag.generation.llm import FakeLLM, LLMError
 from policy_rag.ingest.chunk import Chunk
@@ -69,3 +69,12 @@ def test_question_text_is_not_logged(caplog):
 
     assert "request_id" in caplog.text
     assert "Rs.2 lakh" not in caplog.text
+
+
+def test_health_checks_are_left_out_of_access_logs():
+    def record(path):
+        msg = f'127.0.0.1:5000 - "GET {path} HTTP/1.1" 200'
+        return logging.LogRecord("uvicorn.access", logging.INFO, "", 0, msg, None, None)
+
+    assert not SkipHealthChecks().filter(record("/health"))
+    assert SkipHealthChecks().filter(record("/ask"))
