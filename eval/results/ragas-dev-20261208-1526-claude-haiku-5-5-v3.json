@@ -1,0 +1,192 @@
+{
+  "summary": {
+    "run": "dev-20261208-1526-claude-haiku-5-5-v3",
+    "judge": "claude-sonnet-5-5",
+    "questions_judged": 30,
+    "faithfulness": 0.9651455026455026,
+    "context_precision": 0.8405555554890695,
+    "not_scored": 0
+  },
+  "scores": [
+    {
+      "id": "dev001",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev002",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev003",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev004",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev005",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev006",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.99999999998
+    },
+    {
+      "id": "dev007",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev008",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev009",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.99999999995
+    },
+    {
+      "id": "dev010",
+      "type": "lookup",
+      "faithfulness": 1.0,
+      "context_precision": 0.8333333332916666
+    },
+    {
+      "id": "dev011",
+      "type": "paraphrased",
+      "faithfulness": 0.5555555555555556,
+      "context_precision": 0.699999999965
+    },
+    {
+      "id": "dev012",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev013",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev014",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev015",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.99999999995
+    },
+    {
+      "id": "dev016",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.99999999995
+    },
+    {
+      "id": "dev017",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev018",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev019",
+      "type": "paraphrased",
+      "faithfulness": 0.875,
+      "context_precision": 0.0
+    },
+    {
+      "id": "dev020",
+      "type": "paraphrased",
+      "faithfulness": 1.0,
+      "context_precision": 0.4166666666458333
+    },
+    {
+      "id": "dev024",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev025",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.249999999975
+    },
+    {
+      "id": "dev026",
+      "type": "no_name",
+      "faithfulness": 0.8333333333333334,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev027",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.0
+    },
+    {
+      "id": "dev028",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev029",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.699999999965
+    },
+    {
+      "id": "dev030",
+      "type": "no_name",
+      "faithfulness": 0.8571428571428571,
+      "context_precision": 0.94999999997625
+    },
+    {
+      "id": "dev031",
+      "type": "no_name",
+      "faithfulness": 0.8333333333333334,
+      "context_precision": 0.9999999999
+    },
+    {
+      "id": "dev032",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.999999999975
+    },
+    {
+      "id": "dev033",
+      "type": "no_name",
+      "faithfulness": 1.0,
+      "context_precision": 0.36666666664833336
+    }
+  ]
+}

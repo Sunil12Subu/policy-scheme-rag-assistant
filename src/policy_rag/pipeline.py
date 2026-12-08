@@ -37,7 +37,7 @@ class Result:
 
 class Pipeline:
     def __init__(
-        self, search, llm, k: int = 5, min_score: float | None = None, prompt_version: str = "v2"
+        self, search, llm, k: int = 5, min_score: float | None = None, prompt_version: str = "v3"
     ):
         self.search = search
         self.llm = llm

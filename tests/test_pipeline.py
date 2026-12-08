@@ -69,3 +69,6 @@ def test_prompt_version_is_used():
 
     Pipeline(FakeSearch([(STIPEND, 1.0)]), llm, prompt_version="v2").ask("anything")
     assert "Never mention source numbers" in llm.system
+
+    Pipeline(FakeSearch([(STIPEND, 1.0)]), llm).ask("anything")  # default
+    assert "Never present it as done" in llm.system
