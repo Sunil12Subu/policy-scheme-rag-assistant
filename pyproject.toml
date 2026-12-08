@@ -1,7 +1,7 @@
 [project]
 name = "policy-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "Answers questions about Tamil Nadu government schemes from official policy notes, with page-level citations"
 readme = "README.md"
 authors = [
     { name = "Sunil12Subu", email = "sunil.subramaniam.s@gmail.com" }
