@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UV_NO_SYNC: "1"  # `uv run` must not install what the sync step left out
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.13"
+          enable-cache: true
+
+      # Tests use fake encoders, a fake re-ranker and FakeLLM, and the real models are
+      # imported only inside functions. So CI skips PyTorch and sentence-transformers:
+      # faster, and any test that starts loading a real model fails here.
+      - name: Install dependencies (no PyTorch)
+        run: uv sync --frozen --no-install-package torch --no-install-package sentence-transformers
+
+      - name: Format and lint
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+
+      - name: Tests (no API key, no network)
+        run: uv run pytest --cov=policy_rag --cov-report=term-missing
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      # compose.yaml reads .env at runtime; an empty one is enough to build.
+      - name: Build both images
+        run: |
+          touch .env
+          docker compose build
